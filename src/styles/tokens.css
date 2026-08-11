@@ -1,0 +1,98 @@
+/* ---------------------------------------------------------------------------
+   SMASH — design tokens
+   Single source of truth for colour, type, easing and rhythm.
+   Everything else in the app reads from here. Nothing hard-codes a hex.
+   --------------------------------------------------------------------------- */
+
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css'; /* wght 100–900 · wdth 62–125% */
+@import '@fontsource-variable/martian-mono/wdth.css'; /* wght 100–800 · wdth 75–112.5% */
+
+@theme {
+  /* — surface: the dark room the whole brand lives in — */
+  --color-void: #0b0d12;
+  --color-carbon: #14161c;
+
+  /* — fire: the only saturated colours on the site — */
+  --color-ember: #e2560a;
+  --color-flare: #ff6a15;
+  --color-molten: #f2a900;
+
+  /* — ink — */
+  --color-bone: #f5f2ec;
+  --color-ash: #7e838e;
+
+  /* — signal: reserved for the REC indicator, nothing else — */
+  --color-rec: #e01b1b;
+
+  --font-display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+}
+
+:root {
+  /* Motion curves. Never use a bare `ease` — built-ins have no character. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-quart: cubic-bezier(0.5, 0, 0.75, 0);
+
+  /* Rhythm */
+  --gutter: clamp(1.15rem, 3.6vw, 3.5rem);
+  /* Border shorthands must reference these by name. An inline `color-mix()`
+     written straight into `border: 1px solid …` is dropped at computed-value
+     time and the element silently falls back to Tailwind preflight's `0 solid`. */
+  --hairline: color-mix(in oklab, var(--color-bone) 15%, transparent);
+  --hairline-strong: color-mix(in oklab, var(--color-bone) 30%, transparent);
+  --hairline-ember: color-mix(in oklab, var(--color-ember) 34%, transparent);
+
+  /* Type steps used by the hero. Fluid, clamped at both ends. */
+  --step-eyebrow: clamp(0.58rem, 0.42rem + 0.7vw, 0.76rem);
+  --step-label: clamp(0.54rem, 0.44rem + 0.42vw, 0.68rem);
+  --step-support: clamp(0.62rem, 0.5rem + 0.55vw, 0.83rem);
+  --step-display: clamp(3.1rem, 0.35rem + 11.2vw, 9.25rem);
+}
+
+/* Registered so the display face's width axis can be interpolated frame by
+   frame instead of snapping between two string values. */
+@property --stretch {
+  syntax: '<percentage>';
+  initial-value: 125%;
+  inherits: false;
+}
+
+/* Scene lighting. Scroll drives these; CSS reads them everywhere. */
+@property --glow {
+  syntax: '<number>';
+  initial-value: 0.42;
+  inherits: true;
+}
+@property --bloom {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}
+@property --vig {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}
+@property --p {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}
+@property --push {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+@property --spark {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}
+/* Rises and falls once across each scene boundary. 0 outside a transition. */
+@property --heat {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}

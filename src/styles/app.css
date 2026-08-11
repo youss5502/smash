@@ -1,0 +1,1197 @@
+/* ---------------------------------------------------------------------------
+   SMASH — base + scene styles.
+   Reads every colour, curve and step from tokens.css. No literal hex below.
+   --------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--color-void);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--color-void);
+  color: var(--color-bone);
+  font-family: var(--font-display);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-molten);
+  outline-offset: 3px;
+}
+
+/* ===========================================================================
+   HUD — the fixed camera frame. Sits above the scene, never blocks it.
+   =========================================================================== */
+
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  --p: 0;
+}
+
+.hud__bracket {
+  position: absolute;
+  width: clamp(1.5rem, 3vw, 2.75rem);
+  aspect-ratio: 1;
+  border: 0 solid var(--hairline);
+}
+.hud__bracket--tl {
+  top: var(--gutter);
+  left: var(--gutter);
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.hud__bracket--tr {
+  top: var(--gutter);
+  right: var(--gutter);
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.hud__bracket--bl {
+  bottom: var(--gutter);
+  left: var(--gutter);
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.hud__bracket--br {
+  bottom: var(--gutter);
+  right: var(--gutter);
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+.hud__top {
+  position: absolute;
+  top: calc(var(--gutter) + 0.1rem);
+  left: calc(var(--gutter) + 1.15rem);
+  right: calc(var(--gutter) + 1.15rem);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hud__mark {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  line-height: 1;
+}
+.hud__mark b {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: clamp(0.95rem, 2.1vw, 1.2rem);
+  letter-spacing: 0.02em;
+}
+.hud__mark em {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-weight: 300;
+  font-size: var(--step-label);
+  letter-spacing: 0.36em;
+  color: var(--color-ash);
+}
+
+/* — scene index: where you are in the reel. Desktop only; the numbers carry
+     real information (order + current position), so they earn their place. — */
+.hud__nav {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.7rem, 1.5vw, 1.4rem);
+  margin: 0;
+  padding: 0.28rem 0 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  font-weight: 400;
+  letter-spacing: 0.24em;
+}
+.hud__nav li {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.7rem, 1.5vw, 1.4rem);
+  color: color-mix(in oklab, var(--color-ash) 72%, transparent);
+  white-space: nowrap;
+}
+/* Separator belongs between items, not after the last one.
+   Written as a CSS escape rather than a literal middle dot: a stray re-encode
+   of this file turns a literal U+00B7 into "Â·" on screen, and the escape
+   cannot be corrupted that way. */
+.hud__nav li + li::before {
+  content: '\00B7';
+  color: color-mix(in oklab, var(--color-ash) 45%, transparent);
+  letter-spacing: 0;
+}
+/* Scenes that do not exist yet. Dimmer, and never a link. */
+.hud__nav [data-status='pending'] {
+  color: color-mix(in oklab, var(--color-ash) 40%, transparent);
+}
+.hud__nav b {
+  font-weight: 500;
+  color: inherit;
+}
+.hud__nav [aria-current='step'] {
+  color: color-mix(in oklab, var(--color-bone) 82%, transparent);
+}
+.hud__nav [aria-current='step'] b {
+  color: var(--color-molten);
+}
+.hud__nav a {
+  pointer-events: auto;
+  color: inherit;
+  text-decoration: none;
+  transition: color 180ms var(--ease-out-quart);
+}
+.hud__nav a:hover {
+  color: var(--color-bone);
+}
+
+.hud__rec {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  color: var(--color-ash);
+  padding-top: 0.2rem;
+  flex: none;
+}
+.hud__rec-dot {
+  width: 0.44rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--color-rec);
+  box-shadow: 0 0 0.6rem color-mix(in oklab, var(--color-rec) 70%, transparent);
+  animation: rec-pulse 1.7s var(--ease-out-quart) infinite;
+}
+.hud__rec-time {
+  color: color-mix(in oklab, var(--color-bone) 62%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes rec-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.22;
+  }
+}
+
+.hud__rail {
+  position: absolute;
+  left: calc(var(--gutter) + 0.2rem);
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+.hud__rail-label {
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  font-weight: 300;
+  letter-spacing: 0.44em;
+  color: var(--color-ash);
+}
+.hud__rail-track {
+  --track: clamp(4rem, 12svh, 7.5rem);
+  position: relative;
+  width: 1px;
+  height: var(--track);
+  background-color: var(--hairline);
+}
+.hud__rail-track i {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% -50%;
+  width: 0.32rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--color-molten);
+  box-shadow: 0 0 0.7rem var(--color-molten);
+  transform: translateY(calc(var(--p) * var(--track)));
+}
+
+.hud__strip {
+  position: absolute;
+  left: calc(var(--gutter) + 1.15rem);
+  right: calc(var(--gutter) + 1.15rem);
+  bottom: calc(var(--gutter) + 0.1rem);
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2.5vw, 1.75rem);
+}
+
+.hud__chip {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  color: color-mix(in oklab, var(--color-bone) 68%, transparent);
+  white-space: nowrap;
+}
+.hud__chip b {
+  color: var(--color-molten);
+  font-weight: 500;
+}
+
+.hud__film {
+  position: relative;
+  flex: 1 1 auto;
+  height: 1.1rem;
+  min-width: 0;
+}
+.hud__film::before,
+.hud__film i {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    currentColor 0 1px,
+    transparent 1px 9px
+  );
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+}
+.hud__film::before {
+  color: var(--hairline);
+}
+.hud__film i {
+  color: var(--color-molten);
+  transform-origin: left center;
+  transform: scaleX(var(--p));
+  filter: drop-shadow(0 0 0.5rem color-mix(in oklab, var(--color-molten) 55%, transparent));
+}
+
+/* ===========================================================================
+   HERO
+   =========================================================================== */
+
+.hero {
+  position: relative;
+  height: 280svh;
+}
+
+.hero__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  --glow: 0.42;
+  --bloom: 0;
+  --vig: 0;
+  --push: 1;
+  --subject-x: 50%;
+  background-color: var(--color-void);
+}
+
+/* — the overhead key light, a single cone — */
+.spot {
+  position: absolute;
+  left: var(--subject-x);
+  top: -30%;
+  translate: -50% 0;
+  z-index: 1;
+  width: min(128vw, 74rem);
+  height: 116svh;
+  pointer-events: none;
+  background-image: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 166deg,
+    color-mix(in oklab, var(--color-flare) 26%, transparent) 180deg,
+    transparent 194deg
+  );
+  filter: blur(30px);
+  opacity: calc(0.3 + var(--glow) * 0.45 + var(--bloom) * 0.3);
+}
+
+/* — the griddle: a plane raked away from the camera, which from this angle
+     is simply a wide ellipse of heat. No 3D rotation needed to sell it. — */
+.griddle {
+  position: absolute;
+  left: var(--subject-x);
+  translate: -50% 0;
+  top: 46svh;
+  width: min(160vw, 104rem);
+  height: 74svh;
+  z-index: 1;
+  pointer-events: none;
+}
+.griddle__plate {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-flare) 78%, var(--color-bone)) 0%,
+    var(--color-ember) 20%,
+    color-mix(in oklab, var(--color-ember) 36%, var(--color-void)) 46%,
+    transparent 72%
+  );
+  opacity: calc(0.26 + var(--glow) * 0.6 + var(--bloom) * 0.24);
+  filter: blur(calc(14px + (1 - var(--glow)) * 16px)) saturate(1.1);
+}
+.griddle__core {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  translate: -50% -50%;
+  width: 30%;
+  height: 22%;
+  border-radius: 50%;
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-molten) 90%, var(--color-bone)),
+    transparent 70%
+  );
+  filter: blur(18px);
+  opacity: calc(var(--glow) * 0.55 + var(--bloom) * 0.55);
+}
+
+/* ---------------------------------------------------------------------------
+   PLACEHOLDER SUBJECT
+   A silhouetted stack lit from the griddle. Every layer below is a labelled
+   stand-in — swap the element for an <img>/<picture> with the same
+   data-layer name and the geometry, depth order and lighting still hold.
+   --------------------------------------------------------------------------- */
+
+.hero__object {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-height: 32svh;
+}
+
+/* ---------------------------------------------------------------------------
+   SUBJECT — the photograph, graded into the scene.
+   The shot is lit neutral-warm; these three knobs sit it in a dark room lit
+   from below by a burning plate. Tune here, nowhere else:
+     brightness  — how far it sinks into the dark
+     saturate    — how much the ember in the crust reads
+     drop-shadow — the plate bouncing light back up under the silhouette
+   --------------------------------------------------------------------------- */
+
+.subject {
+  display: block;
+  height: auto;
+  filter: brightness(0.93) contrast(1.06) saturate(1.06)
+    drop-shadow(
+      0 0.55rem 1.6rem
+        color-mix(in oklab, var(--color-ember) calc(34% + var(--glow) * 42%), transparent)
+    );
+}
+
+.subject--hero {
+  position: relative;
+  z-index: 2;
+  width: min(23rem, 26vw);
+  transform: scale(var(--push));
+}
+
+.subject__halo {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 26%;
+  bottom: 4%;
+  z-index: 1;
+  border-radius: 50%;
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-ember) 72%, transparent),
+    transparent 74%
+  );
+  filter: blur(30px);
+  opacity: calc(0.3 + var(--glow) * 0.55);
+}
+
+/* — sparks: they only exist while the scroll is getting under way — */
+.sparks {
+  --rise: clamp(64px, 15svh, 140px);
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 16%;
+  height: 30%;
+  z-index: 4;
+  pointer-events: none;
+  opacity: var(--spark);
+}
+.sparks i {
+  position: absolute;
+  bottom: 0;
+  left: var(--x);
+  width: var(--s);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--color-molten);
+  box-shadow: 0 0 0.45rem color-mix(in oklab, var(--color-molten) 80%, transparent);
+  animation: spark 1.9s var(--ease-out-quart) infinite;
+  animation-delay: var(--d);
+}
+.sparks i:nth-child(1) { --x: 8%;  --s: 3px; --dx: -6px; --d: 0s }
+.sparks i:nth-child(2) { --x: 27%; --s: 2px; --dx: 5px;  --d: -0.7s }
+.sparks i:nth-child(3) { --x: 45%; --s: 3px; --dx: 3px;  --d: -1.2s }
+.sparks i:nth-child(4) { --x: 62%; --s: 2px; --dx: -4px; --d: -0.35s }
+.sparks i:nth-child(5) { --x: 79%; --s: 3px; --dx: 6px;  --d: -1.55s }
+.sparks i:nth-child(6) { --x: 92%; --s: 2px; --dx: -3px; --d: -0.95s }
+
+@keyframes spark {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.4);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx), calc(var(--rise) * -1), 0) scale(0);
+    opacity: 0;
+  }
+}
+
+/* — ambient steam — */
+/* — steam: anchored to the subject, rising off the top of it.
+     Insets rather than a centring `translate`, because GSAP animates this
+     element and would clear the `translate` property out from under it. — */
+.smoke {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 48%;
+  height: 78%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: calc(0.3 + var(--glow) * 0.45);
+}
+.smoke i {
+  position: absolute;
+  bottom: 0;
+  left: var(--x);
+  width: var(--s);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-bone) 12%, transparent),
+    transparent 70%
+  );
+  filter: blur(16px);
+  animation: drift 13s var(--ease-out-quart) infinite;
+  animation-delay: var(--d);
+}
+.smoke i:nth-child(1) {
+  --x: 12%;
+  --s: 34%;
+  --d: 0s;
+  --dx: 9%;
+}
+.smoke i:nth-child(2) {
+  --x: 38%;
+  --s: 42%;
+  --d: -4.4s;
+  --dx: -6%;
+}
+.smoke i:nth-child(3) {
+  --x: 62%;
+  --s: 30%;
+  --d: -8.6s;
+  --dx: 5%;
+}
+.smoke i:nth-child(4) {
+  --x: 46%;
+  --s: 24%;
+  --d: -11.2s;
+  --dx: -3%;
+}
+
+@keyframes drift {
+  0% {
+    transform: translate3d(0, 14%, 0) scale(0.72);
+    opacity: 0;
+  }
+  26% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(var(--dx), -72%, 0) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* — copy — */
+
+.hero__inner {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 3svh, 2.5rem);
+  padding: clamp(5.5rem, 13svh, 8rem) var(--gutter) clamp(5rem, 12svh, 7rem);
+}
+
+.hero__copy {
+  position: relative;
+  z-index: 3;
+  max-width: 46rem;
+  justify-self: center;
+  text-align: center;
+  will-change: transform, opacity;
+}
+
+.hero__eyebrow {
+  display: block;
+  margin: 0 0 clamp(0.9rem, 2.4svh, 1.6rem);
+  font-family: var(--font-mono);
+  font-size: var(--step-eyebrow);
+  font-weight: 400;
+  letter-spacing: 0.42em;
+  color: var(--color-ash);
+}
+.hero__eyebrow b {
+  color: var(--color-molten);
+  font-weight: 500;
+}
+
+.hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: var(--stretch);
+  font-size: var(--step-display);
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.hero__title-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+.hero__title-line {
+  display: block;
+  will-change: transform;
+}
+.hero__title-slash {
+  color: var(--color-molten);
+}
+
+.hero__support {
+  margin: clamp(1.1rem, 3svh, 2rem) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--step-support);
+  font-weight: 300;
+  letter-spacing: 0.32em;
+  color: color-mix(in oklab, var(--color-bone) 62%, transparent);
+}
+
+/* — atmosphere on top of everything in the scene — */
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: radial-gradient(
+    124% 90% at 50% 46%,
+    transparent calc(30% - var(--vig) * 15%),
+    var(--color-void) calc(98% - var(--vig) * 24%)
+  );
+  opacity: calc(0.7 + var(--vig) * 0.3);
+}
+
+/* ===========================================================================
+   LINE-UP — the menu. Deliberately a different shape from a scene: it scrolls
+   normally instead of pinning, because a grid of parallel choices is not a
+   camera move.
+   =========================================================================== */
+
+.lineup {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(6rem, 16svh, 10rem) 0 clamp(6rem, 18svh, 11rem);
+  background-color: var(--color-void);
+  --glow: 0.5;
+}
+
+/* Keeps the section lit by the same plate as everything above it. */
+.lineup__glow {
+  position: absolute;
+  left: 50%;
+  bottom: -34%;
+  translate: -50% 0;
+  z-index: 0;
+  width: min(150vw, 96rem);
+  height: 70%;
+  border-radius: 50%;
+  pointer-events: none;
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-ember) 46%, transparent),
+    color-mix(in oklab, var(--color-ember) 16%, transparent) 46%,
+    transparent 74%
+  );
+  filter: blur(60px);
+  opacity: 0.75;
+}
+
+.lineup__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--gutter) + 1.15rem);
+}
+
+.lineup__head {
+  margin-bottom: clamp(2.5rem, 7svh, 4.5rem);
+}
+
+.lineup__eyebrow {
+  margin: 0 0 clamp(0.7rem, 1.8svh, 1.1rem);
+  font-family: var(--font-mono);
+  font-size: var(--step-eyebrow);
+  font-weight: 400;
+  letter-spacing: 0.38em;
+  color: var(--color-ash);
+}
+
+.lineup__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: clamp(2.1rem, 0.6rem + 5.4vw, 4.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+.lineup__num {
+  color: var(--color-molten);
+}
+
+.lineup__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.5rem, 6svh, 4rem) clamp(1.5rem, 3vw, 3rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Fixed-ratio box with the shot sitting on the floor of it, so three photos of
+   different heights still line up along one baseline. */
+.card__frame {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  aspect-ratio: 4 / 3;
+  margin-bottom: clamp(1.1rem, 2.6svh, 1.75rem);
+}
+
+.card__halo {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -6%;
+  height: 46%;
+  z-index: 0;
+  border-radius: 50%;
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-ember) 62%, transparent),
+    transparent 72%
+  );
+  filter: blur(26px);
+  opacity: calc(0.4 + var(--glow) * 0.5);
+}
+
+.card__shot {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  /* Same three grading knobs as the hero subject. */
+  filter: brightness(0.95) contrast(1.05) saturate(1.06)
+    drop-shadow(0 0.5rem 1.3rem color-mix(in oklab, var(--color-ember) 46%, transparent));
+}
+
+.card__name {
+  margin: 0 0 clamp(0.8rem, 2svh, 1.2rem);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: clamp(1.35rem, 0.9rem + 1.5vw, 1.95rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.card__specs {
+  margin: 0 0 clamp(0.9rem, 2.2svh, 1.3rem);
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  letter-spacing: 0.2em;
+}
+.card__spec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  box-shadow: inset 0 -1px 0 var(--hairline);
+}
+.card__spec dt {
+  color: var(--color-ash);
+}
+.card__spec dd {
+  margin: 0;
+  text-align: right;
+  color: color-mix(in oklab, var(--color-bone) 80%, transparent);
+}
+
+/* Heat meter — five steps, filled in molten. */
+.card__heat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.card__heat i {
+  width: 0.36rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: color-mix(in oklab, var(--color-bone) 18%, transparent);
+}
+.card__heat i[data-on] {
+  background-color: var(--color-molten);
+  box-shadow: 0 0 0.4rem color-mix(in oklab, var(--color-molten) 60%, transparent);
+}
+
+.card__note {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.84rem, 0.74rem + 0.35vw, 0.95rem);
+  line-height: 1.55;
+  color: color-mix(in oklab, var(--color-bone) 62%, transparent);
+  text-wrap: pretty;
+}
+
+.u-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ===========================================================================
+   HEAT WIPE — the handoff between scenes.
+   Sits above the scenes and below the HUD. `screen` means it can only ever add
+   light, and the mask keeps it clear of the wordmark at the top and the film
+   strip at the bottom, so no chrome and no type can be covered by it.
+   =========================================================================== */
+
+.heat {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  --heat: 0;
+  opacity: var(--heat);
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(to top, transparent 0, #000 9%, #000 80%, transparent 96%);
+}
+
+/* Warm floor light. Bottom-weighted and fully clear above 68%, so the headline
+   band of the screen never takes a wash. */
+.heat__veil {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--color-ember) 26%, transparent) 0%,
+    color-mix(in oklab, var(--color-ember) 8%, transparent) 34%,
+    transparent 68%
+  );
+}
+
+/* The ember itself, rising from below the bottom edge as the scene changes. */
+.heat__glow {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  bottom: -32%;
+  height: 88%;
+  border-radius: 50%;
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-molten) 76%, transparent) 0%,
+    color-mix(in oklab, var(--color-flare) 58%, transparent) 34%,
+    color-mix(in oklab, var(--color-ember) 28%, transparent) 62%,
+    transparent 82%
+  );
+  filter: blur(42px);
+  transform: translateY(calc((1 - var(--heat)) * 24%))
+    scale(calc(0.8 + var(--heat) * 0.34));
+}
+
+/* Heat haze — fine horizontal bands, blurred until they read as shimmer
+   rather than as stripes, rising with the glow. */
+.heat__haze {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 60%;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-bone) 7%, transparent) 0 3px,
+    transparent 3px 14px
+  );
+  filter: blur(2.5px);
+  mask-image: linear-gradient(to top, #000, transparent 86%);
+  opacity: calc(var(--heat) * 0.7);
+  transform: translateY(calc((1 - var(--heat)) * 18%))
+    scaleY(calc(1 + var(--heat) * 0.12));
+  transform-origin: 50% 100%;
+}
+
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ===========================================================================
+   SCENES — every chapter after the hero. Same stage furniture, different
+   framing and copy; all of it driven by src/content/scenes.ts.
+   =========================================================================== */
+
+.scene {
+  position: relative;
+  height: 240svh;
+}
+
+/* ---------------------------------------------------------------------------
+   FILM — the scrubbed frame sequence.
+   Long enough that 224 frames get roughly a dozen pixels of scroll each, which
+   is what keeps the stepping invisible.
+   --------------------------------------------------------------------------- */
+
+.film {
+  height: 320svh;
+}
+
+.film__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The footage is bright in the middle; the copy needs a floor to sit on. */
+.film__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--color-void) 88%, transparent) 0%,
+    color-mix(in oklab, var(--color-void) 62%, transparent) 34%,
+    transparent 62%
+  );
+}
+
+.film__inner {
+  z-index: 4;
+}
+
+.film__copy {
+  max-width: 30rem;
+}
+
+.scene__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  --glow: 0.34;
+  --bloom: 0;
+  --vig: 0.2;
+  --push: 1;
+  background-color: var(--color-void);
+}
+
+.scene__inner {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-rows: minmax(0, 0.85fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 3svh, 2.25rem);
+  padding: clamp(5.5rem, 13svh, 8rem) var(--gutter) clamp(5rem, 12svh, 7rem);
+}
+
+.scene__copy {
+  position: relative;
+  z-index: 3;
+  max-width: 34rem;
+  justify-self: center;
+  text-align: center;
+  will-change: transform, opacity;
+}
+
+.scene__eyebrow {
+  margin: 0 0 clamp(0.7rem, 1.8svh, 1.1rem);
+  font-family: var(--font-mono);
+  font-size: var(--step-eyebrow);
+  font-weight: 400;
+  letter-spacing: 0.38em;
+  color: var(--color-ash);
+}
+
+.scene__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: clamp(2.1rem, 0.6rem + 5.4vw, 4.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+.scene__num {
+  color: var(--color-molten);
+}
+
+.scene__body {
+  margin: clamp(0.9rem, 2.4svh, 1.5rem) 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.86rem, 0.72rem + 0.5vw, 1rem);
+  font-weight: 400;
+  line-height: 1.55;
+  color: color-mix(in oklab, var(--color-bone) 66%, transparent);
+  text-wrap: pretty;
+}
+
+/* ===========================================================================
+   Desktop: copy left, subject right, both on the same optical horizon.
+   =========================================================================== */
+
+@media (min-width: 60rem) {
+  .hero__stage {
+    --subject-x: 78%;
+  }
+  .hero__inner {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 4rem);
+    padding-left: calc(var(--gutter) + 4.5rem);
+  }
+  .hero__copy {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    text-align: left;
+    margin-top: -4svh;
+  }
+  .hero__object {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
+  }
+  .hero__title {
+    letter-spacing: -0.042em;
+  }
+
+  /* Scenes alternate which side the copy sits on, so the camera reads as
+     moving around the subject rather than cutting back to the same setup. */
+  .scene__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    padding-inline: calc(var(--gutter) + 4.5rem);
+  }
+  .scene__copy {
+    grid-row: 1;
+    justify-self: start;
+    text-align: left;
+    max-width: 30rem;
+  }
+
+  .lineup__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ===========================================================================
+   Pre-animation states. Only applied when JS is present to release them,
+   and never when the visitor has asked for reduced motion.
+   =========================================================================== */
+
+.js .hero__title-line {
+  transform: translateY(112%);
+}
+.js .hero__eyebrow,
+.js .hero__support,
+.js .hud__rail,
+.js .hud__strip,
+.js .hud__top,
+.js .hud__bracket {
+  opacity: 0;
+}
+
+/* ===========================================================================
+   Reduced motion — everything static, everything legible, nothing hidden.
+   =========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .js .hero__title-line {
+    transform: none;
+  }
+  .js .hero__eyebrow,
+  .js .hero__support,
+  .js .hud__rail,
+  .js .hud__strip,
+  .js .hud__top,
+  .js .hud__bracket {
+    opacity: 1;
+  }
+  .hero {
+    height: auto;
+  }
+  .hero__stage {
+    position: relative;
+    min-height: 100svh;
+    height: auto;
+    --glow: 0.6;
+  }
+  .scene,
+  /* Also wins over the mobile `.film` height, which is declared later. */
+  .film {
+    height: auto;
+  }
+  .scene__stage {
+    position: relative;
+    min-height: 100svh;
+    height: auto;
+    --glow: 0.52;
+    --vig: 0.35;
+  }
+  /* With the scrubbed flare gone, sections still need to read as separate
+     chapters. A hairline of ember does that without moving anything.
+     Drawn as a sized pseudo-element rather than a border, because Tailwind
+     preflight's `border: 0 solid` reset makes border shorthands unreliable
+     here. */
+  .scene__stage::before,
+  .lineup::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    z-index: 6;
+    background-color: var(--hairline-ember);
+  }
+  .heat {
+    display: none;
+  }
+  .hud__rec-dot,
+  .smoke i {
+    animation: none;
+  }
+  .smoke i {
+    opacity: 0.4;
+  }
+  /* Sparks are pure atmosphere and only ever appear mid-scroll — nothing is
+     lost by removing them, and a scroll-triggered flicker is exactly the kind
+     of motion this preference exists to stop. */
+  .sparks {
+    display: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ===========================================================================
+   Mobile: fewer moving parts, no rail in the gutter, nothing off-screen.
+   =========================================================================== */
+
+@media (max-width: 59.999rem) {
+  .hud__rail,
+  .hud__nav {
+    display: none;
+  }
+  .smoke i:nth-child(3),
+  .smoke i:nth-child(4) {
+    display: none;
+  }
+  .sparks i:nth-child(2),
+  .sparks i:nth-child(5) {
+    display: none;
+  }
+  .hero {
+    height: 220svh;
+  }
+  .subject--hero {
+    width: min(18rem, 62vw);
+  }
+  .film {
+    height: 240svh;
+  }
+}
