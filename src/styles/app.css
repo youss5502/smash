@@ -131,9 +131,9 @@ body {
   white-space: nowrap;
 }
 /* Separator belongs between items, not after the last one.
-   Written as a CSS escape rather than a literal middle dot: a stray re-encode
-   of this file turns a literal U+00B7 into "Â·" on screen, and the escape
-   cannot be corrupted that way. */
+   Written as a CSS escape rather than a literal middle dot: re-encoding this
+   file can turn a literal U+00B7 into two mojibake characters on screen, and
+   an ASCII escape cannot be corrupted that way. */
 .hud__nav li + li::before {
   content: '\00B7';
   color: color-mix(in oklab, var(--color-ash) 45%, transparent);
@@ -826,6 +826,227 @@ body {
 }
 
 /* ===========================================================================
+   THE METHOD — craft proof, set as an editorial spread.
+   Three figures on hairline rules, and a lot of nothing around them. Rules are
+   drawn with inset box-shadows rather than borders: Tailwind preflight's
+   `border: 0 solid` reset makes border shorthands unreliable in this file.
+   =========================================================================== */
+
+.method {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(6rem, 18svh, 11rem) 0;
+  background-color: var(--color-void);
+}
+
+/* Ember floor, kept well under the type so the section stays matte. */
+.method__floor {
+  position: absolute;
+  left: 50%;
+  bottom: -32%;
+  translate: -50% 0;
+  z-index: 0;
+  width: min(150vw, 92rem);
+  height: 60%;
+  border-radius: 50%;
+  pointer-events: none;
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-ember) 26%, transparent),
+    transparent 72%
+  );
+  filter: blur(70px);
+  opacity: 0.55;
+}
+
+.method__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--gutter) + 1.15rem);
+}
+
+.method__head {
+  margin-bottom: clamp(3rem, 9svh, 5.5rem);
+}
+
+.method__eyebrow {
+  margin: 0 0 clamp(0.8rem, 2svh, 1.2rem);
+  font-family: var(--font-mono);
+  font-size: var(--step-eyebrow);
+  font-weight: 400;
+  letter-spacing: 0.42em;
+  color: var(--color-ash);
+}
+
+.method__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: clamp(2.1rem, 0.6rem + 5.4vw, 4.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+.method__slash {
+  color: var(--color-molten);
+}
+
+.method__list {
+  margin: 0;
+  padding: 0;
+  box-shadow: inset 0 1px 0 var(--hairline);
+}
+
+.method__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: baseline;
+  gap: clamp(0.5rem, 1.4svh, 0.9rem);
+  padding: clamp(2.2rem, 7svh, 4rem) 0;
+  box-shadow: inset 0 -1px 0 var(--hairline);
+  will-change: transform, opacity;
+}
+
+.method__figure {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: clamp(3rem, 1rem + 8vw, 7rem);
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: var(--color-bone);
+  font-variant-numeric: tabular-nums;
+}
+
+.method__label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  color: var(--color-ash);
+}
+
+/* ===========================================================================
+   FINAL CTA — one shot, one line, one control.
+   =========================================================================== */
+
+.closer {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(5rem, 14svh, 8rem) 0 clamp(6.5rem, 18svh, 11rem);
+  background-color: var(--color-void);
+  text-align: center;
+}
+
+.closer__glow {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  translate: -50% 0;
+  z-index: 0;
+  width: min(120vw, 60rem);
+  height: 46%;
+  border-radius: 50%;
+  pointer-events: none;
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-ember) 50%, transparent),
+    color-mix(in oklab, var(--color-ember) 16%, transparent) 48%,
+    transparent 74%
+  );
+  filter: blur(64px);
+  opacity: 0.8;
+}
+
+.closer__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 52rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--gutter) + 1.15rem);
+}
+
+.closer__shot {
+  margin-bottom: clamp(2rem, 6svh, 3.5rem);
+}
+
+.subject--closer {
+  width: min(26rem, 66vw);
+  margin-inline: auto;
+}
+
+.closer__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: clamp(1.9rem, 0.7rem + 4.6vw, 3.9rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.closer__line {
+  display: block;
+}
+
+.closer__by {
+  margin: clamp(1.6rem, 4svh, 2.4rem) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--step-support);
+  font-weight: 300;
+  letter-spacing: 0.24em;
+  color: color-mix(in oklab, var(--color-bone) 62%, transparent);
+}
+
+.closer__ask {
+  margin: clamp(0.5rem, 1.4svh, 0.85rem) 0 clamp(2.2rem, 6svh, 3.2rem);
+  font-family: var(--font-mono);
+  font-size: var(--step-support);
+  font-weight: 300;
+  letter-spacing: 0.24em;
+  color: var(--color-ash);
+}
+
+/* Ring drawn with an inset shadow, so there is no border shorthand to lose. */
+.closer__cta {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  padding: 1.05rem 2.6rem;
+  background-color: transparent;
+  color: var(--color-bone);
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  transition:
+    color 220ms var(--ease-out-quart),
+    background-color 220ms var(--ease-out-quart),
+    box-shadow 220ms var(--ease-out-quart),
+    transform 120ms var(--ease-out-quart);
+}
+.closer__cta:hover {
+  color: var(--color-void);
+  background-color: var(--color-molten);
+  box-shadow: inset 0 0 0 1px var(--color-molten);
+}
+.closer__cta:active {
+  transform: scale(0.97);
+}
+
+/* ===========================================================================
    HEAT WIPE — the handoff between scenes.
    Sits above the scenes and below the HUD. `screen` means it can only ever add
    light, and the mask keeps it clear of the wordmark at the top and the film
@@ -1071,6 +1292,15 @@ body {
 
   .lineup__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Figure left, label parked on the right margin — the editorial reading. */
+  .method__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+  .method__label {
+    text-align: right;
   }
 }
 

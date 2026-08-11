@@ -100,6 +100,28 @@ export type LineUpItem = {
   price: string
 }
 
+/**
+ * Craft proof before the close. Three figures, nothing else — the restraint is
+ * the argument. No chapter number: the numbered series belongs to the three
+ * sections in the HUD index, and inventing an 04 here would contradict it.
+ */
+export const METHOD = {
+  eyebrow: 'PROOF OF WORK',
+  title: 'The Method',
+  stats: [
+    { id: 'beef', figure: '92G', label: 'LOOSE-PACKED BEEF' },
+    { id: 'plate', figure: '260°C', label: 'CARBON STEEL' },
+    { id: 'press', figure: '01 PRESS', label: 'NO SECOND TAKE' },
+  ],
+} as const
+
+export const CLOSER = {
+  title: ['Made under pressure.', 'Built to be remembered.'],
+  by: 'A cinematic food experience by Mina Adel.',
+  ask: 'Want your brand to feel this alive?',
+  cta: 'Start a project',
+} as const
+
 export const LINEUP: readonly LineUpItem[] = [
   {
     id: 'original',

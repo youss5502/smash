@@ -6,13 +6,20 @@ import small from '../assets/burger-700.webp'
  * different framings — same object, moving camera. Grading into the dark
  * scene happens in CSS (`.subject`), not here.
  */
-export default function Subject({ className = '' }: { className?: string }) {
+export default function Subject({
+  className = '',
+  sizes = '(min-width: 60rem) 30vw, 64vw',
+}: {
+  className?: string
+  /** Override when a caller renders the shot larger than the hero does. */
+  sizes?: string
+}) {
   return (
     <img
       className={`subject ${className}`.trim()}
       src={large}
       srcSet={`${small} 700w, ${large} 1186w`}
-      sizes="(min-width: 60rem) 30vw, 64vw"
+      sizes={sizes}
       width={1186}
       height={954}
       alt=""
